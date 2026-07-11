@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Serialist Tracker</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff;
+    --fg: #1b1f24;
+    --muted: #5b6470;
+    --border: #e2e5e9;
+    --code-bg: #f4f6f8;
+    --accent: #3b6df0;
+    --table-head: #f0f2f5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171c;
+      --fg: #e7eaee;
+      --muted: #9aa4b2;
+      --border: #2a2f37;
+      --code-bg: #1c2027;
+      --accent: #6f9bff;
+      --table-head: #1c2027;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+    line-height: 1.65;
+  }
+  .wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 5rem;
+  }
+  header.hero {
+    padding: 3rem 0 2rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2.5rem;
+  }
+  header.hero h1 {
+    font-size: 2rem;
+    margin: 0 0 0.5rem;
+  }
+  header.hero p {
+    color: var(--muted);
+    margin: 0;
+    font-size: 1.05rem;
+  }
+  nav.toc {
+    display: flex;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    margin-top: 1.25rem;
+    font-size: 0.92rem;
+  }
+  nav.toc a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  nav.toc a:hover { text-decoration: underline; }
+  section { margin-bottom: 3rem; }
+  h2 {
+    font-size: 1.4rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.5rem;
+    margin-top: 2.5rem;
+  }
+  h3 { font-size: 1.1rem; margin-top: 1.75rem; }
+  p { margin: 0.85rem 0; }
+  code {
+    background: var(--code-bg);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    font-size: 0.88em;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+    font-size: 0.85rem;
+  }
+  pre code {
+    background: none;
+    padding: 0;
+    font-size: inherit;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.25rem 0;
+    font-size: 0.92rem;
+    display: block;
+    overflow-x: auto;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.7rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--table-head); }
+  ul, ol { padding-left: 1.4rem; }
+  li { margin: 0.35rem 0; }
+  blockquote {
+    margin: 1rem 0;
+    padding: 0.6rem 1rem;
+    border-left: 3px solid var(--accent);
+    background: var(--code-bg);
+    color: var(--muted);
+  }
+  blockquote p { margin: 0.3rem 0; }
+  footer {
+    color: var(--muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
+    margin-top: 3rem;
+  }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>Serialist Tracker</h1>
+  <p>追蹤連載小說更新的 iOS App。這裡是開發人員網站，同時提供「解析器擴充」撰寫教學。</p>
+  <nav class="toc">
+    <a href="#about">關於 App</a>
+    <a href="#quickstart">一分鐘上手</a>
+    <a href="#fields">頂層欄位</a>
+    <a href="#meta">meta</a>
+    <a href="#chapters">chapters</a>
+    <a href="#content">content</a>
+    <a href="#advanced">進階設定</a>
+    <a href="#script">腳本層</a>
+    <a href="#host">Host 與更新</a>
+    <a href="#appendix">欄位速查</a>
+  </nav>
+</header>
+
+<section id="about">
+  <h2>關於 App</h2>
+  <p>Serialist Tracker 是一款用來追蹤連載小說更新進度的 iOS App，內建多個小說站的解析支援，並提供「解析器擴充」機制，讓使用者或第三方作者不需要等 App Store 改版，就能新增或更新對特定網站的支援。</p>
+</section>
+
+<section id="extension-guide">
+  <h2>解析器擴充撰寫指南</h2>
+  <p>本節說明如何撰寫「解析器擴充」——一份 JSON 檔（必要時加一段 JavaScript），描述如何解析某個小說網站。把它放上 gist / GitHub raw 之類的公開網址，使用者就能在 App 的「解析器擴充」頁貼上網址下載，<strong>不需要等 App 改版</strong>。</p>
+  <p>擴充分兩層，能用宣告式就別寫腳本：</p>
+  <ol>
+    <li><strong>宣告式規則</strong>（JSON）：CSS selector / regex，覆蓋絕大多數網站。</li>
+    <li><strong>腳本</strong>（JavaScript）：宣告式表達不了的邏輯（內文反混淆、計算式 URL、特殊分頁）才用。</li>
+  </ol>
+
+  <h3 id="quickstart">一分鐘上手</h3>
+  <p>一份最小可用的 descriptor：</p>
+  <pre><code>{
+  "id": "example_com",
+  "version": 1,
+  "domains": ["example.com"],
+  "meta": {
+    "titleSources": [{ "type": "ogMeta", "property": "og:title" }],
+    "coverSources": [{ "type": "ogMeta", "property": "og:image" }]
+  },
+  "chapters": {
+    "strategy": { "type": "cssContainer", "selector": "ul.chapter-list" }
+  },
+  "content": { "cssSelector": "div.content" }
+}</code></pre>
+  <p>意思是：書名取 <code>og:title</code>、封面取 <code>og:image</code>、章節連結在 <code>ul.chapter-list</code> 裡、內文在 <code>div.content</code>。把這份 JSON 放到公開網址，在 App 裡貼上即可。</p>
+
+  <h3 id="fields">頂層欄位</h3>
+  <table>
+    <tr><th>欄位</th><th>型別</th><th>必填</th><th>說明</th></tr>
+    <tr><td><code>id</code></td><td>String</td><td>✅</td><td>唯一識別符，建議用 <code>domain_tld</code> 格式，例如 <code>"czbooks_net"</code>。更新時以此比對。</td></tr>
+    <tr><td><code>version</code></td><td>Int</td><td>✅</td><td>格式版本號。每次更新內容都要遞增，使用者「檢查更新」時才會套用。</td></tr>
+    <tr><td><code>domains</code></td><td>[String]</td><td>✅</td><td>適用網域，以網域結尾比對。例：<code>["example.com", "m.example.com"]</code>。</td></tr>
+    <tr><td><code>encoding</code></td><td>String</td><td></td><td>頁面編碼：<code>"utf8"</code>（預設）、<code>"big5"</code>、<code>"gbk"</code>。</td></tr>
+    <tr><td><code>fetch</code></td><td>Object</td><td></td><td>抓取策略，見下方。</td></tr>
+    <tr><td><code>chapterListURL</code></td><td>Object</td><td></td><td>書籍主頁與目錄頁不同時的導航規則，見下方。</td></tr>
+    <tr><td><code>meta</code></td><td>Object</td><td>✅</td><td>書名 / 封面提取規則。</td></tr>
+    <tr><td><code>chapters</code></td><td>Object</td><td>✅</td><td>章節列表提取規則。</td></tr>
+    <tr><td><code>content</code></td><td>Object</td><td>✅</td><td>章節內文提取規則。</td></tr>
+    <tr><td><code>script</code></td><td>String</td><td></td><td>JavaScript 腳本，見「腳本層」。</td></tr>
+  </table>
+  <blockquote><p>⚠️ 所有欄位名稱區分大小寫。省略選填欄位時使用預設值。</p></blockquote>
+
+  <h3 id="meta">meta：書名與封面</h3>
+  <p><code>titleSources</code> 與 <code>coverSources</code> 都是陣列，App 依序嘗試，取第一個非空結果。每個來源用 <code>type</code> 區分：</p>
+  <table>
+    <tr><th><code>type</code></th><th>參數</th><th>說明</th></tr>
+    <tr><td><code>ogMeta</code></td><td><code>property</code>, <code>stripSuffix?</code></td><td><code>&lt;meta property="og:title" content="…"&gt;</code></td></tr>
+    <tr><td><code>nameMeta</code></td><td><code>name</code></td><td><code>&lt;meta name="…" content="…"&gt;</code></td></tr>
+    <tr><td><code>cssSelector</code></td><td><code>selector</code>, <code>stripSuffix?</code></td><td>用 CSS selector 取元素文字</td></tr>
+    <tr><td><code>regex</code></td><td><code>pattern</code></td><td>正規表示式，取第一個捕獲群組</td></tr>
+    <tr><td><code>titleTag</code></td><td><code>stripSuffix?</code></td><td><code>&lt;title&gt;</code> 標籤內容</td></tr>
+  </table>
+  <p><code>stripSuffix</code> 是一段 regex，會從結果中移除（用來去掉「- 網站名」之類的後綴）。</p>
+  <pre><code>"meta": {
+  "titleSources": [
+    { "type": "cssSelector", "selector": "span.title", "stripSuffix": "[《》]" },
+    { "type": "ogMeta", "property": "og:title", "stripSuffix": "\s*\|\s*小說狂人.*$" },
+    { "type": "titleTag", "stripSuffix": " - .*$" }
+  ],
+  "coverSources": [
+    { "type": "ogMeta", "property": "og:image" }
+  ]
+}</code></pre>
+
+  <h3 id="chapters">chapters：章節列表</h3>
+  <pre><code>"chapters": {
+  "strategy": { "type": "cssContainer", "selector": "ul.chapter-list" },
+  "pathPrefix": "/n/",
+  "dedupe": true
+}</code></pre>
+  <table>
+    <tr><th>欄位</th><th>型別</th><th>說明</th></tr>
+    <tr><td><code>strategy</code></td><td>Object</td><td>章節連結提取策略，見下表。</td></tr>
+    <tr><td><code>pathPrefix</code></td><td>String?</td><td>只保留路徑以此開頭的連結（過濾非章節連結）。腳本策略不套用此欄位。</td></tr>
+    <tr><td><code>dedupe</code></td><td>Bool</td><td>是否依絕對 URL 去重，預設 <code>true</code>。</td></tr>
+  </table>
+  <p><code>strategy</code> 種類：</p>
+  <table>
+    <tr><th><code>type</code></th><th>參數</th><th>說明</th></tr>
+    <tr><td><code>cssContainer</code></td><td><code>selector</code></td><td>用 CSS selector 定位容器，抓其中所有 <code>&lt;a&gt;</code>。最常用。</td></tr>
+    <tr><td><code>listContainer</code></td><td><code>openingPattern</code></td><td>用 regex 定位容器開頭，從該處到頁尾抓連結。</td></tr>
+    <tr><td><code>sequential</code></td><td><code>latestChapterURLMeta</code>, <code>urlSuffix</code></td><td>由序列化 URL 產生列表（<code>/p1.html</code>、<code>/p2.html</code>…）。</td></tr>
+    <tr><td><code>paginated</code></td><td><code>containerPattern</code>, <code>nextPagePattern</code></td><td>目錄跨多頁時，沿著「下一頁」累積。</td></tr>
+  </table>
+  <blockquote><p><code>swiftStrategy</code> 是 App 內建的逃生艙，下載擴充不可使用（沒有對應的 Swift 實作會直接報錯）。</p></blockquote>
+
+  <h3 id="content">content：章節內文</h3>
+  <pre><code>"content": {
+  "cssSelector": "div.content",
+  "stopPatterns": ["&lt;div class=\"nav\""],
+  "removePatterns": ["&lt;script[\s\S]*?&lt;/script&gt;", "廣告文字"]
+}</code></pre>
+  <table>
+    <tr><th>欄位</th><th>型別</th><th>說明</th></tr>
+    <tr><td><code>cssSelector</code></td><td>String?</td><td>用 CSS selector 定位內文容器（與 <code>containerPattern</code> 二選一）。</td></tr>
+    <tr><td><code>containerPattern</code></td><td>String?</td><td>用 regex 定位內文容器開頭。</td></tr>
+    <tr><td><code>stopPatterns</code></td><td>[String]</td><td>遇到任一 pattern 就在該處截斷（去掉尾端導覽等）。</td></tr>
+    <tr><td><code>removePatterns</code></td><td>[String]</td><td>從內文移除的 pattern（去廣告等）。</td></tr>
+  </table>
+  <p>App 會自動移除 <code>&lt;script&gt;</code>/<code>&lt;style&gt;</code>、把 <code>&lt;p&gt;</code> 轉成段落換行、清理標籤。</p>
+
+  <h3 id="advanced">進階：fetch 與 chapterListURL</h3>
+  <p><strong>fetch</strong>——網站需要 JS 渲染時：</p>
+  <pre><code>"fetch": {
+  "strategy": "webView",
+  "webViewJS": "document.querySelector('.load-more')?.click();",
+  "webViewWaitMs": 3000
+}</code></pre>
+  <table>
+    <tr><th>欄位</th><th>說明</th></tr>
+    <tr><td><code>strategy</code></td><td><code>"smart"</code>（預設，自動偵測 bot 防護並 fallback WebView）或 <code>"webView"</code>（強制 WebView 渲染）。</td></tr>
+    <tr><td><code>webViewJS</code></td><td>WebView 載入後注入的 JS（選填）。</td></tr>
+    <tr><td><code>webViewWaitMs</code></td><td>WebView 等待渲染的毫秒數（選填，預設 2500）。</td></tr>
+  </table>
+  <p><strong>chapterListURL</strong>——目錄頁跟書籍主頁不同網址時：</p>
+  <pre><code>"chapterListURL": { "strategy": "appendPath", "value": "/dir" }</code></pre>
+  <table>
+    <tr><th><code>strategy</code></th><th><code>value</code> 意義</th></tr>
+    <tr><td><code>appendPath</code></td><td>直接在書頁 URL 後附加的路徑。</td></tr>
+    <tr><td><code>findLinkPath</code></td><td>regex，比對書頁中連結的 href，取第一個符合者。</td></tr>
+    <tr><td><code>findLinkText</code></td><td>regex，比對連結文字。</td></tr>
+  </table>
+
+  <h3 id="script">腳本層（script）</h3>
+  <p>當宣告式規則搞不定時（例如內文被 base64 藏在 JS 變數裡、章節 URL 要計算），在 descriptor 加一個 <code>script</code> 欄位，內容是一段 JavaScript。</p>
+
+  <h4>合約</h4>
+  <p>腳本可定義以下任意函式；有定義的優先於對應的宣告式規則：</p>
+  <pre><code>// 回傳 null 代表「交回宣告式規則處理」
+function parseMeta(html, url) {
+  return { title: "書名", coverURL: "https://…/cover.jpg" };
+  // title / coverURL 任一為 null 時，該欄位個別 fallback 回宣告式規則
+}
+
+function parseChapters(html, url) {
+  return [
+    { title: "第一章 起點", url: "/c/1" },     // url 可為相對路徑，會以當前頁面解析
+    { title: "第二章 續行", url: "/c/2" }
+  ];
+}
+
+function parseContent(html, url) {
+  return { content: "純文字內文…", nextURL: null };
+  // nextURL 非 null 時，App 會抓下一頁再呼叫一次，把各頁 content 串起來（處理內文分頁）
+}</code></pre>
+  <ul>
+    <li>三個函式的第一個參數 <code>html</code> 是 App 抓回來的原始 HTML（已依 <code>encoding</code> 解碼），<code>url</code> 是當前頁面網址字串。</li>
+    <li><strong>腳本只做「HTML 進、結果出」的純解析</strong>——不能發網路請求、不能碰檔案系統。抓取一律由 App 端負責（含 bot 防護 fallback）。分頁需求一律用 <code>parseContent</code> 的 <code>nextURL</code>。</li>
+  </ul>
+
+  <h4>可用的內建函式</h4>
+  <p>沙箱裡只有這些，沒有 <code>window</code>、<code>document</code>、<code>fetch</code>、計時器：</p>
+  <table>
+    <tr><th>函式</th><th>說明</th></tr>
+    <tr><td><code>atob(str)</code></td><td>Base64 解碼。與瀏覽器不同：優先以 UTF-8 解碼（小說站 payload 幾乎都是 UTF-8 中文），失敗才 fallback latin-1。</td></tr>
+    <tr><td><code>btoa(str)</code></td><td>Base64 編碼（UTF-8）。</td></tr>
+    <tr><td><code>console.log(str)</code></td><td>除錯輸出（正式版不顯示）。</td></tr>
+  </table>
+  <p>字串處理、正規表示式（<code>String.match</code> / <code>RegExp</code>）、<code>JSON</code> 等標準 JS 都能用。</p>
+
+  <h4>完整範例：內文 base64 反混淆 + 分頁</h4>
+  <p>假設某站把內文 base64 藏在 <code>&lt;div id="acontent" data-c="…"&gt;</code>，且長章節分兩頁（頁尾有 <code>&lt;a class="next" href="…"&gt;</code>）：</p>
+  <pre><code>{
+  "id": "tricky_site_com",
+  "version": 1,
+  "domains": ["tricky-site.com"],
+  "meta": {
+    "titleSources": [{ "type": "ogMeta", "property": "og:title" }],
+    "coverSources": [{ "type": "ogMeta", "property": "og:image" }]
+  },
+  "chapters": {
+    "strategy": { "type": "cssContainer", "selector": "ul.chapters" }
+  },
+  "content": { "cssSelector": "div#acontent" },
+  "script": "function parseContent(html, url) {\n  const m = html.match(/data-c=\"([^\"]+)\"/);\n  if (!m) return null;\n  const text = atob(m[1]);\n  const next = html.match(/&lt;a class=\"next\" href=\"([^\"]+)\"/);\n  return { content: text, nextURL: next ? next[1] : null };\n}"
+}</code></pre>
+  <blockquote><p><code>script</code> 是 JSON 字串，裡面的引號與換行要照 JSON 規則跳脫（<code>\"</code>、<code>\n</code>）。建議先把 JS 寫成獨立檔案除錯，再用工具轉成單行 JSON 字串。</p></blockquote>
+
+  <h4>注意事項</h4>
+  <ul>
+    <li><strong>回傳 <code>null</code> = fallback</strong>：<code>parseContent</code> 第一頁就回 <code>null</code> 時，改用宣告式 <code>content</code> 規則。這讓你可以「大部分交給宣告式，只有特殊情況用腳本接管」。</li>
+    <li><strong>章節編號</strong>由 App 從 <code>title</code> 推導，你不用自己算。</li>
+    <li><strong><code>parseChapters</code> 不套用 <code>pathPrefix</code></strong>——腳本自己負責只回傳章節連結。<code>dedupe</code> 仍會生效。</li>
+    <li><strong>內文分頁上限 30 頁</strong>，且會自動跳過重複網址，避免無限迴圈。</li>
+    <li><strong>執行有 5 秒上限</strong>：腳本卡住（如無窮迴圈）會被中止並判定失敗。避免寫出重度運算。</li>
+  </ul>
+
+  <h3 id="host">Host 與更新</h3>
+  <h4>單一網站</h4>
+  <p>把一份 descriptor JSON 放到任何可直連的 HTTPS 網址即可，例如 GitHub raw：</p>
+  <pre><code>https://raw.githubusercontent.com/&lt;you&gt;/&lt;repo&gt;/main/example_com.json</code></pre>
+  <p>使用者在 App「解析器擴充」頁貼上這個網址 → 下載 → 驗證 → 立即生效。</p>
+
+  <h4>一次多個網站（集合）</h4>
+  <p>一個網址也可以回傳 descriptor 陣列，一次匯入多站：</p>
+  <pre><code>[
+  { "id": "site_a", "version": 3, "domains": ["a.com"], "meta": {...}, "chapters": {...}, "content": {...} },
+  { "id": "site_b", "version": 1, "domains": ["b.com"], "meta": {...}, "chapters": {...}, "content": {...} }
+]</code></pre>
+
+  <h4>推更新</h4>
+  <p>使用者匯入時，App 會記住來源網址。之後在擴充頁按「檢查更新」時，App 會重新抓來源、比對 <code>version</code>：<strong>遠端 <code>version</code> 較大才會覆蓋</strong>。</p>
+  <p>所以維護流程是：</p>
+  <ol>
+    <li>改 descriptor（必要時改腳本）。</li>
+    <li><strong><code>version</code> 加一</strong>（不加就不會被視為更新）。</li>
+    <li>push 到同一個網址。</li>
+    <li>使用者按「檢查更新」即自動套用，全程不經 App Store 審查。</li>
+  </ol>
+
+  <h3>驗證與限制</h3>
+  <p>匯入時 App 會擋下：</p>
+  <ul>
+    <li>網址不是 <code>http</code> / <code>https</code>。</li>
+    <li>內容無法 decode 成 descriptor（缺必填欄位、型別錯誤、JSON 格式錯）。</li>
+    <li><code>script</code> 有語法錯誤（載入即失敗）。</li>
+  </ul>
+  <p>其他限制：</p>
+  <ul>
+    <li><code>swiftStrategy</code> 章節策略在下載擴充中不可用。</li>
+    <li>腳本無網路 / 檔案系統存取；只有 <code>atob</code> / <code>btoa</code> / <code>console</code>。</li>
+    <li>腳本單次執行上限 5 秒；內文分頁上限 30 頁。</li>
+  </ul>
+
+  <h3 id="appendix">附錄：完整欄位速查</h3>
+  <pre><code>{
+  "id": "string (必填, 唯一)",
+  "version": 1,                          // 必填, 更新要遞增
+  "domains": ["example.com"],            // 必填
+  "encoding": "utf8 | big5 | gbk",       // 選填, 預設 utf8
+  "fetch": {                             // 選填
+    "strategy": "smart | webView",
+    "webViewJS": "string",
+    "webViewWaitMs": 2500
+  },
+  "chapterListURL": {                    // 選填
+    "strategy": "appendPath | findLinkPath | findLinkText",
+    "value": "string"
+  },
+  "meta": {                              // 必填
+    "titleSources": [ /* MetaSource */ ],
+    "coverSources": [ /* MetaSource */ ]
+  },
+  "chapters": {                          // 必填
+    "strategy": { "type": "cssContainer", "selector": "…" },
+    "pathPrefix": "string",              // 選填
+    "dedupe": true                       // 選填, 預設 true
+  },
+  "content": {                           // 必填
+    "cssSelector": "string",             // 或 containerPattern 二選一
+    "containerPattern": "regex",
+    "stopPatterns": ["regex"],           // 選填
+    "removePatterns": ["regex"]          // 選填
+  },
+  "script": "javascript source"          // 選填
+}</code></pre>
+
+  <p>MetaSource：</p>
+  <pre><code>{ "type": "ogMeta",      "property": "og:title", "stripSuffix": "regex" }
+{ "type": "nameMeta",    "name": "author" }
+{ "type": "cssSelector", "selector": "span.title", "stripSuffix": "regex" }
+{ "type": "regex",       "pattern": "regex with (capture)" }
+{ "type": "titleTag",    "stripSuffix": "regex" }</code></pre>
+
+  <p>ChapterStrategy：</p>
+  <pre><code>{ "type": "cssContainer", "selector": "ul.chapters" }
+{ "type": "listContainer", "openingPattern": "&lt;ul[^&gt;]*class=\"chapter\"" }
+{ "type": "sequential", "latestChapterURLMeta": "og:novel:latest_chapter_url", "urlSuffix": "/p{n}.html" }
+{ "type": "paginated", "containerPattern": "&lt;div id=\"list\"", "nextPagePattern": "href=\"([^\"]*next[^\"]*)\"" }</code></pre>
+</section>
+
+<footer>
+  <p>Serialist Tracker · iceboxi-studio</p>
+</footer>
+
+</div>
+</body>
+</html>

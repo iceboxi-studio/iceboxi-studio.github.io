@@ -137,7 +137,7 @@
   <p>追蹤連載小說更新的 iOS App。這裡是開發人員網站，同時提供「解析器擴充」撰寫教學。</p>
   <nav class="toc">
     <a href="#about">關於 App</a>
-    <a href="#supported-sites">支援網站</a>
+    <a href="#extension-example">擴充範例</a>
     <a href="#quickstart">一分鐘上手</a>
     <a href="#fields">頂層欄位</a>
     <a href="#meta">meta</a>
@@ -155,31 +155,14 @@
   <p>Serialist Tracker 是一款用來追蹤連載小說更新進度的 iOS App，內建多個小說站的解析支援，並提供「解析器擴充」機制，讓使用者或第三方作者不需要等 App Store 改版，就能新增或更新對特定網站的支援。</p>
 </section>
 
-<section id="supported-sites">
-  <h2>目前支援網站</h2>
-  <p>下列為 App 內建、針對網域明確設定的解析器。未列出的網站仍會嘗試通用解析，但不代表已驗證支援。</p>
-  <h3>Descriptor-driven</h3>
-  <table>
-    <tr><th>網域</th><th>備註</th></tr>
-    <tr><td><code>69shuba.com</code></td><td></td></tr>
-    <tr><td><code>bailushuyuan.org</code></td><td></td></tr>
-    <tr><td><code>czbooks.net</code></td><td></td></tr>
-    <tr><td><code>esjzone.cc</code></td><td>部分內容需要登入</td></tr>
-    <tr><td><code>ixdzs.hk</code>、<code>ixdzs.com</code>、<code>ixdzs8.tw</code></td><td>同一組解析規則</td></tr>
-    <tr><td><code>pilishuwu.com</code></td><td></td></tr>
-    <tr><td><code>twkan.com</code></td><td></td></tr>
-    <tr><td><code>uukanshu.cc</code></td><td></td></tr>
-  </table>
-  <h3>Custom SiteParser</h3>
-  <table>
-    <tr><th>網域</th><th>備註</th></tr>
-    <tr><td><code>bqg6667.top</code></td><td></td></tr>
-    <tr><td><code>fanqienovel.com</code></td><td></td></tr>
-    <tr><td><code>hjwzw.com</code></td><td></td></tr>
-    <tr><td><code>novel543.com</code></td><td></td></tr>
-    <tr><td><code>qidian.com</code>、<code>m.qidian.com</code></td><td>同一組解析器</td></tr>
-    <tr><td><code>xsw.tw</code></td><td></td></tr>
-  </table>
+<section id="extension-example">
+  <details>
+    <summary>解析器擴充範例</summary>
+    <p>以下網址可貼到 App 的「解析器擴充」頁下載。內容同時也是 descriptor collection 的撰寫範例。</p>
+    <pre><code id="extension-url">https://raw.githubusercontent.com/iceboxi/NovelReader/main/docs/extension-examples/descriptors.json</code></pre>
+    <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('extension-url').textContent).then(() => this.textContent = '已複製')">複製網址</button>
+    <p><a href="https://github.com/iceboxi/NovelReader/issues">回報失效或建議新增網站</a></p>
+  </details>
 </section>
 
 <section id="extension-guide">

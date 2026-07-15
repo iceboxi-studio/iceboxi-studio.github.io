@@ -137,6 +137,7 @@
   <p>追蹤連載小說更新的 iOS App。這裡是開發人員網站，同時提供「解析器擴充」撰寫教學。</p>
   <nav class="toc">
     <a href="#about">關於 App</a>
+    <a href="#supported-sites">支援網站</a>
     <a href="#quickstart">一分鐘上手</a>
     <a href="#fields">頂層欄位</a>
     <a href="#meta">meta</a>
@@ -152,6 +153,33 @@
 <section id="about">
   <h2>關於 App</h2>
   <p>Serialist Tracker 是一款用來追蹤連載小說更新進度的 iOS App，內建多個小說站的解析支援，並提供「解析器擴充」機制，讓使用者或第三方作者不需要等 App Store 改版，就能新增或更新對特定網站的支援。</p>
+</section>
+
+<section id="supported-sites">
+  <h2>目前支援網站</h2>
+  <p>下列為 App 內建、針對網域明確設定的解析器。未列出的網站仍會嘗試通用解析，但不代表已驗證支援。</p>
+  <h3>Descriptor-driven</h3>
+  <table>
+    <tr><th>網域</th><th>備註</th></tr>
+    <tr><td><code>69shuba.com</code></td><td></td></tr>
+    <tr><td><code>bailushuyuan.org</code></td><td></td></tr>
+    <tr><td><code>czbooks.net</code></td><td></td></tr>
+    <tr><td><code>esjzone.cc</code></td><td>部分內容需要登入</td></tr>
+    <tr><td><code>ixdzs.hk</code>、<code>ixdzs.com</code>、<code>ixdzs8.tw</code></td><td>同一組解析規則</td></tr>
+    <tr><td><code>pilishuwu.com</code></td><td></td></tr>
+    <tr><td><code>twkan.com</code></td><td></td></tr>
+    <tr><td><code>uukanshu.cc</code></td><td></td></tr>
+  </table>
+  <h3>Custom SiteParser</h3>
+  <table>
+    <tr><th>網域</th><th>備註</th></tr>
+    <tr><td><code>bqg6667.top</code></td><td></td></tr>
+    <tr><td><code>fanqienovel.com</code></td><td></td></tr>
+    <tr><td><code>hjwzw.com</code></td><td></td></tr>
+    <tr><td><code>novel543.com</code></td><td></td></tr>
+    <tr><td><code>qidian.com</code>、<code>m.qidian.com</code></td><td>同一組解析器</td></tr>
+    <tr><td><code>xsw.tw</code></td><td></td></tr>
+  </table>
 </section>
 
 <section id="extension-guide">
@@ -188,6 +216,7 @@
     <tr><td><code>domains</code></td><td>[String]</td><td>✅</td><td>適用網域，以網域結尾比對。例：<code>["example.com", "m.example.com"]</code>。</td></tr>
     <tr><td><code>encoding</code></td><td>String</td><td></td><td>頁面編碼：<code>"utf8"</code>（預設）、<code>"big5"</code>、<code>"gbk"</code>。</td></tr>
     <tr><td><code>fetch</code></td><td>Object</td><td></td><td>抓取策略，見下方。</td></tr>
+    <tr><td><code>authentication</code></td><td>Object</td><td></td><td>登入頁與未登入狀態辨識規則，見下方。</td></tr>
     <tr><td><code>chapterListURL</code></td><td>Object</td><td></td><td>書籍主頁與目錄頁不同時的導航規則，見下方。</td></tr>
     <tr><td><code>meta</code></td><td>Object</td><td>✅</td><td>書名 / 封面提取規則。</td></tr>
     <tr><td><code>chapters</code></td><td>Object</td><td>✅</td><td>章節列表提取規則。</td></tr>
@@ -255,7 +284,7 @@
   </table>
   <p>App 會自動移除 <code>&lt;script&gt;</code>/<code>&lt;style&gt;</code>、把 <code>&lt;p&gt;</code> 轉成段落換行、清理標籤。</p>
 
-  <h3 id="advanced">進階：fetch 與 chapterListURL</h3>
+  <h3 id="advanced">進階：fetch、authentication 與 chapterListURL</h3>
   <p><strong>fetch</strong>——網站需要 JS 渲染時：</p>
   <pre><code>"fetch": {
   "strategy": "webView",
@@ -268,6 +297,20 @@
     <tr><td><code>webViewJS</code></td><td>WebView 載入後注入的 JS（選填）。</td></tr>
     <tr><td><code>webViewWaitMs</code></td><td>WebView 等待渲染的毫秒數（選填，預設 2500）。</td></tr>
   </table>
+  <p><strong>authentication</strong>——部分頁面需要登入時：</p>
+  <pre><code>"authentication": {
+  "loginURL": "https://example.com/login",
+  "unauthenticatedPatterns": [
+    "&lt;title&gt;\\s*登入",
+    "href=[\\\"']/login[\\\"']"
+  ]
+}</code></pre>
+  <table>
+    <tr><th>欄位</th><th>說明</th></tr>
+    <tr><td><code>loginURL</code></td><td>App 顯示的登入 WebView 網址，可使用絕對或相對 URL。</td></tr>
+    <tr><td><code>unauthenticatedPatterns</code></td><td>辨識未登入／降級頁面的 regex 陣列；所有 pattern 都命中才會要求登入。</td></tr>
+  </table>
+  <p>登入完成後 App 會重試原頁面。需要共用登入 cookie 的網站，建議將 <code>fetch.strategy</code> 設為 <code>"webView"</code>；cookie 由 App 的 persistent WKWebView session 保存。若 cookie 過期、頁面再次符合全部未登入 pattern，App 會重新顯示登入流程。</p>
   <p><strong>chapterListURL</strong>——目錄頁跟書籍主頁不同網址時：</p>
   <pre><code>"chapterListURL": { "strategy": "appendPath", "value": "/dir" }</code></pre>
   <table>
@@ -388,6 +431,10 @@ function parseContent(html, url) {
     "strategy": "smart | webView",
     "webViewJS": "string",
     "webViewWaitMs": 2500
+  },
+  "authentication": {                    // 選填
+    "loginURL": "https://example.com/login",
+    "unauthenticatedPatterns": ["regex"]
   },
   "chapterListURL": {                    // 選填
     "strategy": "appendPath | findLinkPath | findLinkText",

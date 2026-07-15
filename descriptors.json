@@ -1,0 +1,342 @@
+[
+  {
+    "id": "esjzone_cc",
+    "version": 1,
+    "domains": [
+      "esjzone.cc"
+    ],
+    "fetch": {
+      "strategy": "webView",
+      "webViewJS": "(() => { const table = window.jQuery?.('#dataTable'); if (!table?.length || typeof table.bootstrapTable !== 'function') return; let refreshed = false; const refresh = () => { if (refreshed) return; refreshed = true; const source = table.attr('data-url') || ''; const match = source.match(/[?&]totalRows=(\\d+)/); const totalRows = match ? Number(match[1]) : 100; table.bootstrapTable('refreshOptions', { sortName: 'cdate', sortOrder: 'asc', pageSize: totalRows }); }; if (table.bootstrapTable('getData').length > 0) refresh(); else { table.one('load-success.bs.table', refresh); setTimeout(refresh, 1500); } })();",
+      "webViewWaitMs": 8000
+    },
+    "authentication": {
+      "loginURL": "https://www.esjzone.cc/my/login",
+      "unauthenticatedPatterns": [
+        "<title>\\s*論壇\\s*-\\s*ESJ Zone\\s*</title>",
+        "href=[\\\"']/my/login[\\\"']"
+      ]
+    },
+    "meta": {
+      "titleSources": [
+        {
+          "type": "cssSelector",
+          "selector": "h2.p-t-10.text-normal"
+        },
+        {
+          "type": "titleTag",
+          "stripSuffix": "\\s+-\\s+(?:原創小說|輕小說).*$"
+        }
+      ],
+      "coverSources": [
+        {
+          "type": "regex",
+          "pattern": "<div[^>]*class=[\\\"'][^\\\"']*product-gallery[^\\\"']*[\\\"'][^>]*>[\\s\\S]*?<img[^>]*src=[\\\"']([^\\\"']+)[\\\"']"
+        }
+      ]
+    },
+    "chapters": {
+      "strategy": {
+        "type": "cssContainer",
+        "selector": "#dataTable tbody"
+      },
+      "pathPrefix": "/forum/",
+      "dedupe": true
+    },
+    "content": {
+      "cssSelector": ".forum-content.mt-3"
+    }
+  },
+  {
+    "id": "bailushuyuan_org",
+    "version": 1,
+    "domains": [
+      "bailushuyuan.org"
+    ],
+    "meta": {
+      "titleSources": [
+        {
+          "type": "cssSelector",
+          "selector": "h1.h3"
+        },
+        {
+          "type": "ogMeta",
+          "property": "og:title",
+          "stripSuffix": "\\s*-\\s*.*$"
+        }
+      ],
+      "coverSources": [
+        {
+          "type": "ogMeta",
+          "property": "og:image"
+        }
+      ]
+    },
+    "chapters": {
+      "strategy": {
+        "type": "cssContainer",
+        "selector": "ol.text-body-tertiary"
+      },
+      "dedupe": true
+    },
+    "content": {
+      "cssSelector": "#chaptersShowContent"
+    }
+  },
+  {
+    "id": "czbooks_net",
+    "version": 1,
+    "domains": [
+      "czbooks.net"
+    ],
+    "meta": {
+      "titleSources": [
+        {
+          "type": "cssSelector",
+          "selector": "span.title",
+          "stripSuffix": "[《》]"
+        },
+        {
+          "type": "ogMeta",
+          "property": "og:title",
+          "stripSuffix": "【免費小說】|\\s*\\|\\s*小說狂人.*$|[《》]|第[0-9]+章.*$"
+        },
+        {
+          "type": "titleTag",
+          "stripSuffix": "【免費小說】|\\s*\\|\\s*小說狂人.*$|[《》]|第[0-9]+章.*$"
+        }
+      ],
+      "coverSources": [
+        {
+          "type": "ogMeta",
+          "property": "og:image"
+        }
+      ]
+    },
+    "chapters": {
+      "strategy": {
+        "type": "cssContainer",
+        "selector": "ul.chapter-list, ul#chapter-list"
+      },
+      "pathPrefix": "/n/",
+      "dedupe": true
+    },
+    "content": {
+      "cssSelector": "div.content"
+    }
+  },
+  {
+    "id": "ixdzs_hk",
+    "version": 1,
+    "domains": [
+      "ixdzs.hk",
+      "ixdzs.com",
+      "ixdzs8.tw"
+    ],
+    "meta": {
+      "titleSources": [
+        {
+          "type": "ogMeta",
+          "property": "og:novel:book_name"
+        },
+        {
+          "type": "ogMeta",
+          "property": "og:title"
+        }
+      ],
+      "coverSources": [
+        {
+          "type": "ogMeta",
+          "property": "og:image"
+        }
+      ]
+    },
+    "chapters": {
+      "strategy": {
+        "type": "sequential",
+        "latestChapterURLMeta": "og:novel:latest_chapter_url",
+        "urlSuffix": "/p{n}.html"
+      }
+    },
+    "content": {
+      "containerPattern": "</h3>",
+      "stopPatterns": [
+        "<a[^>]*>上一章</a>"
+      ]
+    }
+  },
+  {
+    "id": "pilishuwu_com",
+    "version": 1,
+    "domains": [
+      "pilishuwu.com"
+    ],
+    "chapterListURL": {
+      "strategy": "findLinkPath",
+      "value": "/menu/1\\.html"
+    },
+    "meta": {
+      "titleSources": [
+        {
+          "type": "ogMeta",
+          "property": "og:title"
+        },
+        {
+          "type": "cssSelector",
+          "selector": "h2.works-intro-title strong"
+        },
+        {
+          "type": "titleTag",
+          "stripSuffix": "_霹[^_<]*$"
+        }
+      ],
+      "coverSources": [
+        {
+          "type": "ogMeta",
+          "property": "og:image"
+        }
+      ]
+    },
+    "chapters": {
+      "strategy": {
+        "type": "paginated",
+        "containerPattern": "<ol[^>]*>",
+        "nextPagePattern": "<a[^>]*href=[\"']([^\"']+)[\"'][^>]*>\\s*(?:下一[页頁]|[›»])\\s*</a>"
+      },
+      "dedupe": true
+    },
+    "content": {
+      "containerPattern": "<content[^>]*id=[\"']readContent[\"'][^>]*>",
+      "stopPatterns": [
+        "<a[^>]*>\\s*下一章\\s*</a>"
+      ]
+    }
+  },
+  {
+    "id": "shuba69_com",
+    "version": 1,
+    "encoding": "gbk",
+    "domains": [
+      "69shuba.com"
+    ],
+    "meta": {
+      "titleSources": [
+        {
+          "type": "regex",
+          "pattern": "articlename:[\"']([^\"']+)[\"']"
+        },
+        {
+          "type": "titleTag",
+          "stripSuffix": "最新章节.*$|无弹窗.*$"
+        }
+      ],
+      "coverSources": [
+        {
+          "type": "ogMeta",
+          "property": "og:image"
+        }
+      ]
+    },
+    "chapters": {
+      "strategy": {
+        "type": "cssContainer",
+        "selector": "#catalog"
+      },
+      "pathPrefix": "/txt/",
+      "dedupe": true
+    },
+    "content": {
+      "cssSelector": ".txtnav",
+      "removePatterns": [
+        "<div[^>]*id=[\"']txtright[\"'][^>]*>[\\s\\S]*?</div>",
+        "<div[^>]*class=[\"'][^\"']*(?:txtinfo|txtad|bottom-ad|contentadv)[^\"']*[\"'][^>]*>[\\s\\S]*?</div>",
+        "<h1[^>]*class=[\"'][^\"']*hide720[^\"']*[\"'][^>]*>[\\s\\S]*?</h1>"
+      ]
+    }
+  },
+  {
+    "id": "twkan_com",
+    "version": 1,
+    "domains": [
+      "twkan.com"
+    ],
+    "meta": {
+      "titleSources": [
+        {
+          "type": "ogMeta",
+          "property": "og:title"
+        },
+        {
+          "type": "cssSelector",
+          "selector": "h1"
+        }
+      ],
+      "coverSources": [
+        {
+          "type": "ogMeta",
+          "property": "og:image"
+        }
+      ]
+    },
+    "chapters": {
+      "strategy": {
+        "type": "cssContainer",
+        "selector": "#allchapter"
+      },
+      "pathPrefix": "/txt/",
+      "dedupe": true
+    },
+    "content": {
+      "containerPattern": "<div[^>]*id=[\"']txtcontent0[\"'][^>]*>",
+      "stopPatterns": [
+        "<a[^>]*>下一章</a>"
+      ]
+    }
+  },
+  {
+    "id": "uukanshu_cc",
+    "version": 1,
+    "domains": [
+      "uukanshu.cc"
+    ],
+    "meta": {
+      "titleSources": [
+        {
+          "type": "cssSelector",
+          "selector": "h1.booktitle"
+        },
+        {
+          "type": "ogMeta",
+          "property": "og:novel:book_name"
+        },
+        {
+          "type": "titleTag"
+        }
+      ],
+      "coverSources": [
+        {
+          "type": "ogMeta",
+          "property": "og:image"
+        }
+      ]
+    },
+    "chapters": {
+      "strategy": {
+        "type": "listContainer",
+        "openingPattern": "<div[^>]*id=[\"']list-chapterAll[\"'][^>]*>"
+      },
+      "pathPrefix": "/book/",
+      "dedupe": true
+    },
+    "content": {
+      "containerPattern": "<div[^>]*class=[\"'][^\"']*readcotent[^\"']*[\"'][^>]*>",
+      "removePatterns": [
+        "loadAdv\\([^)]*\\)\\s*;?"
+      ],
+      "stopPatterns": [
+        "<div[^>]*class=[\"'][^\"']*mulu-box[^\"']*[\"'][^>]*>",
+        "<div[^>]*class=[\"'][^\"']*footer[^\"']*[\"'][^>]*>"
+      ]
+    }
+  }
+]

@@ -9,17 +9,29 @@
 <body>
 <div class="wrap">
 
-<header class="hero">
-  <h1>夜市砍價王</h1>
-  <p>跟夜市老闆鬥嘴砍價的 iOS 遊戲。</p>
-  <nav class="toc">
-    <a href="index.html">Studio 首頁</a>
-    <a href="#about">關於 App</a>
-    <a href="#support">支援</a>
-    <a href="#privacy">隱私權政策</a>
-  </nav>
+<nav class="site-header" aria-label="iceboxi-studio">
+  <a class="site-name" href="index.html">iceboxi-studio</a>
+</nav>
+
+<header class="night-hero">
+  <div>
+    <img class="app-icon" src="assets/price-cuter-icon.jpg" alt="" width="84" height="84">
+    <h1>夜市<span class="warm">砍</span>價王</h1>
+    <p class="night-tagline">跟夜市老闆鬥嘴砍價的 iOS 遊戲。</p>
+    <p class="night-note">需要支援 Apple Intelligence 的 iPhone</p>
+  </div>
+  <figure class="night-phone">
+    <img src="assets/price-cuter-start.jpg" alt="夜市砍價王的開始畫面：夜空下掛著燈泡串和紅燈籠" width="460" height="1000">
+  </figure>
 </header>
 
+<nav class="toc">
+  <a href="#about">關於 App</a>
+  <a href="#support">支援</a>
+  <a href="#privacy">隱私權政策</a>
+</nav>
+
+<main>
 <section id="about">
   <h2>關於 App</h2>
   <p>逛一晚夜市，從六個攤位把價錢砍下來。每個老闆都有自己的個性，你用自己的話跟老闆聊、稱讚、搏感情或直接喊價，老闆會即時回話。</p>
@@ -29,6 +41,11 @@
 <section id="support">
   <h2>支援</h2>
 
+  <h3>聯絡方式</h3>
+  <p>遇到問題、有功能建議或錯誤回報，歡迎來信：</p>
+  <p class="contact"><a href="mailto:iceboxi.dev+pricecuter@gmail.com">iceboxi.dev+pricecuter@gmail.com</a></p>
+  <p>回報問題時請盡量附上：問題描述、裝置型號、iOS 版本，以及截圖（若有）。</p>
+
   <h3>畫面顯示「這台裝置不支援 Apple Intelligence」</h3>
   <p>這台 iPhone 無法執行裝置端模型，所以無法遊玩。</p>
 
@@ -37,14 +54,11 @@
 
   <h3>畫面顯示「模型準備中…」</h3>
   <p>剛開啟 Apple Intelligence 時，iPhone 需要時間下載模型。下載完成後就能開始。</p>
-
-  <h3>聯絡我們</h3>
-  <p>問題回報或建議，請到 <a href="https://github.com/iceboxi-studio/iceboxi-studio.github.io/issues/new?title=%5B%E5%A4%9C%E5%B8%82%E7%A0%8D%E5%83%B9%E7%8E%8B%5D%20">GitHub Issues</a> 留言。</p>
 </section>
 
 <section id="privacy">
   <h2>隱私權政策</h2>
-  <p>最後更新：2026 年 12 月 12 日</p>
+  <p class="updated">最後更新：2026 年 12 月 12 日</p>
   <p>夜市砍價王（以下稱「本 App」）不蒐集、不儲存也不傳送你的任何個人資料到開發者或第三方。</p>
 
   <h3>對話內容</h3>
@@ -63,11 +77,12 @@
   <p>本 App 不蒐集任何人的個人資料，包含兒童。</p>
 
   <h3>聯絡方式</h3>
-  <p>對本政策有任何問題，請到 <a href="https://github.com/iceboxi-studio/iceboxi-studio.github.io/issues/new?title=%5B%E5%A4%9C%E5%B8%82%E7%A0%8D%E5%83%B9%E7%8E%8B%5D%20">GitHub Issues</a> 留言。</p>
+  <p>對本政策有任何問題，請來信：<a href="mailto:iceboxi.dev+pricecuter@gmail.com">iceboxi.dev+pricecuter@gmail.com</a></p>
 </section>
+</main>
 
-<footer>
-  <p><a href="index.html">iceboxi-studio</a> · 夜市砍價王</p>
+<footer class="site-footer">
+  <p><a href="index.html">iceboxi-studio</a> · © 2026 iceboxi · <a href="https://github.com/iceboxi-studio/iceboxi-studio.github.io">GitHub</a></p>
 </footer>
 
 </div>
